@@ -6,7 +6,7 @@ Jalankan dengan: python main.py
 from database import koneksi
 from transaksi import tambah, hapus
 from laporan import riwayat, ringkasan
-from ekspor_excel import ekspor_cli
+from eksport_excel import ekspor_cli
 
 
 def buka_gui(conn):

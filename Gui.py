@@ -9,7 +9,7 @@ from datetime import date
 
 from database import koneksi
 from utils import rupiah
-from ekspor_excel import ekspor_excel
+from eksport_excel import ekspor_excel
 
 
 class AplikasiKeuangan(tk.Tk):
