@@ -59,9 +59,9 @@ class AplikasiKeuangan(tk.Tk):
     def buat_tabel(self):
         bingkai = ttk.Frame(self)
         bingkai.pack(fill="both", expand=True, padx=10, pady=5)
-        kolom = ("id", "tanggal", "jenis", "kategori", "jumlah", "catatan")
+        kolom = ("No", "id", "tanggal", "jenis", "kategori", "jumlah", "catatan")
         self.tabel = ttk.Treeview(bingkai, columns=kolom, show="headings", height=14)
-        for nama, lebar in zip(kolom, (50, 100, 100, 120, 120, 260)):
+        for nama, lebar in zip(kolom, (50, 50, 100, 100, 120, 120, 260)):
             self.tabel.heading(nama, text=nama.capitalize())
             self.tabel.column(nama, width=lebar, anchor="w")
         gulir = ttk.Scrollbar(bingkai, orient="vertical", command=self.tabel.yview)
@@ -82,8 +82,8 @@ class AplikasiKeuangan(tk.Tk):
             "SELECT id, tanggal, jenis, kategori, jumlah, catatan "
             "FROM transaksi ORDER BY tanggal DESC, id DESC"
         ).fetchall()
-        for r in baris:
-            self.tabel.insert("", "end", values=(r[0], r[1], r[2], r[3], rupiah(r[4]), r[5] or ""))
+        for nomor, r in enumerate(baris, start=1):
+            self.tabel.insert("", "end", values=(nomor, r[0], r[1], r[2], r[3], rupiah(r[4]), r[5] or ""))
         masuk = sum(r[4] for r in baris if r[2] == "pemasukan")
         keluar = sum(r[4] for r in baris if r[2] == "pengeluaran")
         self.var_ringkasan.set(
