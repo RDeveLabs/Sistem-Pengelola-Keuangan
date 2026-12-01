@@ -3,44 +3,42 @@ Program Utama - Dikerjakan oleh Anggota 4
 Tugas: menampilkan menu dan menghubungkan semua modul.
 Jalankan dengan: python main.py
 """
-import sqlite3
-
 from database import koneksi
-from laporan import ringkasan, riwayat
-from transaksi import hapus, tambah
+from transaksi import tambah, hapus
+from laporan import riwayat, ringkasan
+from ekspor_excel import ekspor_cli
 
 
-def tampilkan_menu():
-    print("\n=== APLIKASI KEUANGAN PRIBADI ===")
-    print("1. Tambah transaksi")
-    print("2. Lihat riwayat")
-    print("3. Ringkasan saldo")
-    print("4. Hapus transaksi")
-    print("0. Keluar")
+def buka_gui(conn):
+    from gui import jalankan_gui  # diimpor saat dibutuhkan agar menu terminal tetap ringan
+    print("Membuka tampilan GUI... (tutup jendela untuk kembali ke menu)")
+    jalankan_gui()
 
 
 def main():
     conn = koneksi()
-    menu = {"1": tambah, "2": riwayat, "3": ringkasan, "4": hapus}
-    try:
-        while True:
-            tampilkan_menu()
-            pilih = input("Pilih menu: ").strip()
-            if pilih == "0":
-                print("Terima kasih!")
-                break
-            aksi = menu.get(pilih)
-            if aksi is None:
-                print("Menu tidak tersedia.")
-                continue
-            try:
-                aksi(conn)
-            except (sqlite3.Error, ValueError) as e:
-                print(f"Terjadi kesalahan: {e}")
-    except (KeyboardInterrupt, EOFError):
-        print("\nProgram dihentikan.")
-    finally:
-        conn.close()
+    menu = {
+        "1": tambah,
+        "2": riwayat,
+        "3": ringkasan,
+        "4": hapus,
+        "5": ekspor_cli,
+        "6": buka_gui,
+    }
+    while True:
+        print("\n=== APLIKASI KEUANGAN PRIBADI ===")
+        print("1. Tambah transaksi\n2. Lihat riwayat\n3. Ringkasan saldo\n4. Hapus transaksi")
+        print("5. Ekspor ke Excel\n6. Buka tampilan GUI\n0. Keluar")
+        pilih = input("Pilih menu: ").strip()
+        if pilih == "0":
+            print("Terima kasih!")
+            break
+        aksi = menu.get(pilih)
+        if aksi:
+            aksi(conn)
+        else:
+            print("Menu tidak tersedia.")
+    conn.close()
 
 
 if __name__ == "__main__":
