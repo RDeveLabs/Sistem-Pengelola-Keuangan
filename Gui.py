@@ -119,7 +119,7 @@ class AplikasiKeuangan(tk.Tk):
         if not messagebox.askyesno("Konfirmasi", "Hapus transaksi yang dipilih?"):
             return
         for item in terpilih:
-            id_transaksi = self.tabel.item(item)["values"][0]
+            id_transaksi = self.tabel.item(item)["values"][1]
             self.conn.execute("DELETE FROM transaksi WHERE id=?", (id_transaksi,))
         self.conn.commit()
         self.muat_data()
