@@ -1,9 +1,11 @@
 """
-KeuanganKu — GUI aplikasi keuangan pribadi berbasis Tkinter.
+MyCLog's — GUI aplikasi keuangan pribadi berbasis Tkinter.
 Jalankan dengan: python gui.py
 """
 
 import math
+import os
+import sys
 import calendar
 import tkinter as tk
 from tkinter import ttk, messagebox, font as tkfont
@@ -37,7 +39,112 @@ GREEN_SOFT = "#E2F1F6"
 EXPENSE = "#C85A48"
 RED_SOFT = "#FCECE9"
 
+# Warna gradasi background utama
+GRADIEN_ATAS = "#CFE0F2"
+GRADIEN_BAWAH = "#EEF3F8"
+
 FONT = "Poppins"
+
+# Folder font yang dibundel bersama aplikasi: letakkan folder "fonts" sejajar dengan gui.py
+FOLDER_APP = os.path.dirname(os.path.abspath(__file__))
+# Font dicari di folder "fonts" ATAU langsung di folder yang sama dengan gui.py
+FOLDER_FONT = os.path.join(FOLDER_APP, "fonts")
+KANDIDAT_FOLDER_FONT = (FOLDER_FONT, FOLDER_APP, os.getcwd())
+BERKAS_FONT = ("Poppins-Regular.ttf", "Poppins-Bold.ttf")
+
+
+def _cari_berkas_font():
+    """Kembalikan daftar path font yang ditemukan (Regular & Bold), atau [] bila tidak lengkap."""
+    for folder in KANDIDAT_FOLDER_FONT:
+        jalur = [os.path.join(folder, nama) for nama in BERKAS_FONT]
+        if all(os.path.isfile(j) for j in jalur):
+            return jalur
+    return []
+
+
+def _poppins_tersedia():
+    """Cek apakah font Poppins sudah dikenali Tk (memakai jendela Tk sementara)."""
+    try:
+        akar = tk.Tk()
+        akar.withdraw()
+        ada = "Poppins" in set(tkfont.families(akar))
+        akar.destroy()
+        return ada
+    except Exception:
+        return True
+
+
+def _pasang_font_windows(jalur):
+    """Pasang font untuk pengguna Windows saat ini (tanpa hak admin), lalu daftarkan."""
+    import ctypes
+    import shutil
+    import winreg
+
+    tujuan = os.path.join(
+        os.environ.get("LOCALAPPDATA", os.path.expanduser("~")),
+        "Microsoft", "Windows", "Fonts",
+    )
+    os.makedirs(tujuan, exist_ok=True)
+    kunci = r"Software\Microsoft\Windows NT\CurrentVersion\Fonts"
+    with winreg.CreateKey(winreg.HKEY_CURRENT_USER, kunci) as k:
+        for j in jalur:
+            nama = os.path.basename(j)
+            dst = os.path.join(tujuan, nama)
+            if not os.path.exists(dst):
+                shutil.copy2(j, dst)
+            judul = "Poppins Bold (TrueType)" if "Bold" in nama else "Poppins Regular (TrueType)"
+            winreg.SetValueEx(k, judul, 0, winreg.REG_SZ, dst)
+            ctypes.windll.gdi32.AddFontResourceW(dst)
+    # Beri tahu semua program bahwa daftar font berubah (WM_FONTCHANGE)
+    ctypes.windll.user32.SendMessageTimeoutW(0xFFFF, 0x001D, 0, 0, 0x0002, 1000, None)
+
+
+def _muat_font_poppins():
+    """Pastikan Poppins tersedia untuk aplikasi.
+
+    1) Muat dari folder 'fonts' khusus untuk proses ini.
+    2) Jika Tk masih belum mengenalinya di Windows, pasang font untuk akun pengguna
+       (tanpa admin) lalu cek ulang. Sekali terpasang, aplikasi berikutnya langsung memakainya.
+    Harus dipanggil sebelum jendela utama Tk dibuat.
+    """
+    ada_berkas = _cari_berkas_font()
+    if not ada_berkas:
+        print(
+            "[Font] Poppins-Regular.ttf dan Poppins-Bold.ttf tidak ditemukan. Taruh keduanya di:\n  "
+            + "\n  ".join(KANDIDAT_FOLDER_FONT)
+        )
+        return
+    try:
+        if sys.platform.startswith("win"):
+            import ctypes
+
+            for j in ada_berkas:
+                ctypes.windll.gdi32.AddFontResourceExW(j, 0x10, 0)  # FR_PRIVATE
+        elif sys.platform.startswith("linux"):
+            import ctypes
+            import ctypes.util
+
+            nama_lib = ctypes.util.find_library("fontconfig")
+            if nama_lib:
+                lib = ctypes.CDLL(nama_lib)
+                lib.FcConfigAppFontAddFile.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+                for j in ada_berkas:
+                    lib.FcConfigAppFontAddFile(None, j.encode("utf-8"))
+    except Exception as exc:
+        print(f"[Font] Gagal memuat font dari folder: {exc}")
+
+    if sys.platform.startswith("win") and not _poppins_tersedia():
+        try:
+            _pasang_font_windows(ada_berkas)
+        except Exception as exc:
+            print(f"[Font] Gagal memasang font: {exc}")
+    if not _poppins_tersedia():
+        print("[Font] Poppins belum terdeteksi. Instal manual: klik dua kali file .ttf lalu Install.")
+    else:
+        print(f"[Font] Poppins aktif (sumber: {os.path.dirname(ada_berkas[0])})")
+
+
+_muat_font_poppins()
 
 NAMA_BULAN = (
     "",
@@ -108,6 +215,47 @@ def _titik_sudut_bulat(x1, y1, x2, y2, radius, langkah=8):
             rad = math.radians(awal + (akhir - awal) * (i / langkah))
             titik.extend((cx + r * math.cos(rad), cy + r * math.sin(rad)))
     return titik
+
+
+def _muat_logo(path, ukuran):
+    """Muat gambar logo dan perkecil agar pas di header (tinggi maksimal = ukuran)."""
+    from PIL import Image, ImageTk
+
+    img = Image.open(path).convert("RGBA")
+    img.thumbnail((ukuran * 2, ukuran), Image.LANCZOS)
+    return ImageTk.PhotoImage(img)
+
+
+def _campur_warna(c1, c2, p):
+    """Campurkan dua warna heksadesimal dengan proporsi p (0 sampai 1)."""
+    a = [int(c1[i : i + 2], 16) for i in (1, 3, 5)]
+    b = [int(c2[i : i + 2], 16) for i in (1, 3, 5)]
+    return "#%02x%02x%02x" % tuple(
+        round(x + (y - x) * p) for x, y in zip(a, b)
+    )
+
+
+def _warna_gradien(y, tinggi):
+    proporsi = min(max(y / max(tinggi, 1), 0), 1)
+    return _campur_warna(GRADIEN_ATAS, GRADIEN_BAWAH, proporsi)
+
+
+class LatarGradien(tk.Canvas):
+    """Canvas background yang menggambar gradasi vertikal."""
+
+    def __init__(self, parent):
+        super().__init__(parent, highlightthickness=0, bd=0)
+        self.bind("<Configure>", self._gambar)
+
+    def _gambar(self, _event=None):
+        self.delete("all")
+        lebar = max(self.winfo_width(), 1)
+        tinggi = max(self.winfo_height(), 1)
+        for y in range(0, tinggi, 2):
+            self.create_rectangle(
+                0, y, lebar, min(y + 2, tinggi),
+                fill=_warna_gradien(y, tinggi), outline="",
+            )
 
 
 class KartuBulat(tk.Canvas):
@@ -340,6 +488,94 @@ class TombolBulat(tk.Canvas):
         pulse()
 
 
+class DropdownBulat(tk.Frame):
+    """Dropdown custom dengan sudut membulat dan efek hover yang halus."""
+
+    def __init__(self, parent, variable, values, command=None, width=132, height=32):
+        super().__init__(parent, bg=parent.cget("bg"), width=width, height=height)
+        self.variable = variable
+        self.values = tuple(values)
+        self.command = command
+        self._width = width
+        self._height = height
+        self._fill = PALE
+        self._hover_fill = "#DCE9F5"
+        self._canvas = tk.Canvas(
+            self,
+            width=width,
+            height=height,
+            bg=parent.cget("bg"),
+            highlightthickness=0,
+            bd=0,
+            cursor="hand2",
+        )
+        self._canvas.pack(fill="both", expand=True)
+        self._canvas.bind("<Configure>", self._gambar)
+        self._canvas.bind("<Enter>", lambda _e: self._ubah_fill(self._hover_fill))
+        self._canvas.bind("<Leave>", lambda _e: self._ubah_fill(self._fill))
+        self._canvas.bind("<Button-1>", self._buka_menu)
+        self.variable.trace_add("write", lambda *_args: self._gambar())
+        self._gambar()
+
+    def _gambar(self, _event=None):
+        c = self._canvas
+        c.delete("all")
+        w = max(self._width, c.winfo_width())
+        h = max(self._height, c.winfo_height())
+        c.create_polygon(
+            _titik_sudut_bulat(1, 1, w - 1, h - 1, 10),
+            fill=self._fill,
+            outline=BORDER,
+            width=1,
+        )
+        c.create_text(
+            12, h / 2,
+            text=self.variable.get(),
+            fill=PRIMARY,
+            font=(FONT, 8, "bold"),
+            anchor="w",
+        )
+        c.create_text(
+            w - 13, h / 2 - 1,
+            text="▾",
+            fill=PRIMARY,
+            font=(FONT, 11, "bold"),
+            anchor="center",
+        )
+
+    def _ubah_fill(self, warna):
+        self._fill = warna
+        self._gambar()
+
+    def _buka_menu(self, _event=None):
+        menu = tk.Menu(
+            self,
+            tearoff=0,
+            bg=SURFACE,
+            fg=INK,
+            activebackground=PALE,
+            activeforeground=PRIMARY,
+            relief="solid",
+            bd=1,
+            borderwidth=1,
+            font=(FONT, 8),
+        )
+        for nilai in self.values:
+            menu.add_command(
+                label=nilai,
+                command=lambda v=nilai: self._pilih(v),
+            )
+        x = self.winfo_rootx()
+        y = self.winfo_rooty() + self.winfo_height() + 4
+        menu.tk_popup(x, y)
+        menu.grab_release()
+
+    def _pilih(self, nilai):
+        self.variable.set(nilai)
+        if self.command:
+            self.command(nilai)
+
+
 class KalenderDatePicker:
     """Popup kalender ringan berbasis Tkinter untuk memilih tanggal transaksi."""
 
@@ -465,7 +701,13 @@ class KalenderDatePicker:
 
 
 class TabelCanvas(tk.Frame):
-    """Tabel bergaris kisi rapi berbasis Canvas: cepat, sejajar sempurna, tanpa teks terpotong."""
+    """Tabel bergaris kisi rapi berbasis Canvas: cepat, sejajar sempurna, tanpa teks terpotong.
+
+    Mendukung gulir atas-bawah dan kanan-kiri. Kolom 'catatan' otomatis melebar
+    jika ada catatan lebih dari 15 karakter.
+    """
+
+    BATAS_CATATAN = 15
 
     def __init__(
         self,
@@ -478,16 +720,22 @@ class TabelCanvas(tk.Frame):
         super().__init__(parent, bg=SURFACE)
         # columns: [(key, title, base_width, weight, anchor), ...]
         self._columns = columns
+        self._catatan_idx = next(
+            (i for i, column in enumerate(columns) if column[0] == "catatan"), None
+        )
         self._row_height = row_height
         self._header_height = header_height
         self._empty_text = empty_text
         self._rows = []
+        self._preferred_content_w = 0
         self._selected = set()
         self._hover_idx = None
         self._last_clicked = None
         self._highlight_idx = None
         self._double_click_cb = None
         self._col_widths = [c[2] for c in columns]
+        # Lebar dasar kolom (kolom catatan bisa melebar mengikuti isi)
+        self._base = [c[2] for c in columns]
 
         self._font_header = tkfont.Font(family=FONT, size=8, weight="bold")
         self._font_body = tkfont.Font(family=FONT, size=9)
@@ -509,13 +757,28 @@ class TabelCanvas(tk.Frame):
         )
         self._sb_corner.pack(side="right", fill="y")
 
+        # Scrollbar horizontal dipasang LEBIH DULU di bawah agar tidak terdesak hilang.
+        self._hscroll = ttk.Scrollbar(
+            self, orient="horizontal", command=self._on_horizontal_scrollbar
+        )
+        self._hscroll.pack(side="bottom", fill="x", pady=(3, 0))
+
         body_row = tk.Frame(self, bg=SURFACE)
         body_row.pack(fill="both", expand=True)
-        self._body_canvas = tk.Canvas(body_row, bg=SURFACE, highlightthickness=0, bd=0)
+        self._body_canvas = tk.Canvas(
+            body_row,
+            bg=SURFACE,
+            highlightthickness=0,
+            bd=0,
+            yscrollincrement=row_height,
+        )
         self._scroll = ttk.Scrollbar(
             body_row, orient="vertical", command=self._on_scrollbar
         )
-        self._body_canvas.configure(yscrollcommand=self._scroll.set)
+        self._body_canvas.configure(
+            yscrollcommand=self._scroll.set,
+            xscrollcommand=self._hscroll.set,
+        )
         self._body_canvas.pack(side="left", fill="both", expand=True)
         self._scroll.pack(side="right", fill="y")
 
@@ -524,20 +787,35 @@ class TabelCanvas(tk.Frame):
         self._body_canvas.bind("<Double-1>", self._on_double_click)
         self._body_canvas.bind("<Motion>", self._on_motion)
         self._body_canvas.bind("<Leave>", self._on_leave)
-        self._body_canvas.bind("<MouseWheel>", self._on_mousewheel)
+        for widget in (self._body_canvas, self._header_canvas):
+            widget.bind("<MouseWheel>", self._on_mousewheel)
+            widget.bind("<Shift-MouseWheel>", self._on_shift_mousewheel)
+            widget.bind("<Button-4>", self._on_mousewheel)  # Linux
+            widget.bind("<Button-5>", self._on_mousewheel)  # Linux
+            widget.bind("<Shift-Button-4>", self._on_shift_mousewheel)
+            widget.bind("<Shift-Button-5>", self._on_shift_mousewheel)
 
     def _on_scrollbar(self, *args):
         self._body_canvas.yview(*args)
         self._draw_body()
 
+    def _on_horizontal_scrollbar(self, *args):
+        self._header_canvas.xview(*args)
+        self._body_canvas.xview(*args)
+        self._draw_header()
+        self._draw_body()
+
     def _compute_widths(self, total_w):
-        fixed_sum = sum(c[2] for c in self._columns if c[3] == 0)
-        flex_cols = [(i, c[2], c[3]) for i, c in enumerate(self._columns) if c[3] > 0]
+        base = self._base
+        fixed_sum = sum(base[i] for i, c in enumerate(self._columns) if c[3] == 0)
+        flex_cols = [
+            (i, base[i], c[3]) for i, c in enumerate(self._columns) if c[3] > 0
+        ]
         flex_min_sum = sum(c[1] for c in flex_cols)
         extra = total_w - fixed_sum - flex_min_sum
         weight_sum = sum(c[2] for c in flex_cols) or 1
 
-        widths = [c[2] for c in self._columns]
+        widths = list(base)
         if extra >= 0:
             used_extra = 0
             for pos, (idx, base_w, weight) in enumerate(flex_cols):
@@ -570,7 +848,8 @@ class TabelCanvas(tk.Frame):
         sb_w = self._scroll.winfo_width()
         if sb_w > 4 and int(self._sb_corner.cget("width")) != sb_w:
             self._sb_corner.configure(width=sb_w)
-        self._col_widths = self._compute_widths(w)
+        min_content_w = max(sum(self._base), self._preferred_content_w)
+        self._col_widths = self._compute_widths(max(w, min_content_w))
         self._draw_header()
         self._draw_body()
 
@@ -602,6 +881,7 @@ class TabelCanvas(tk.Frame):
                 hc.create_line(x + cw, 8, x + cw, h - 8, fill=BORDER)
             x += cw
         hc.create_line(0, h - 1, w, h - 1, fill=BORDER)
+        hc.configure(scrollregion=(0, 0, w, h))
 
         sc = self._sb_corner
         sc.delete("all")
@@ -682,7 +962,9 @@ class TabelCanvas(tk.Frame):
                     fg, font_obj = EXPENSE, self._font_bold
 
                 raw = str(vals[c_idx]) if c_idx < len(vals) else ""
-                disp = self._potong_teks(raw, font_obj, cw - pad * 2)
+                disp = raw if c_idx == self._catatan_idx else self._potong_teks(
+                    raw, font_obj, cw - pad * 2
+                )
                 if anchor == "center":
                     tx, t_anc = x + cw / 2, "center"
                 elif anchor == "e":
@@ -690,7 +972,12 @@ class TabelCanvas(tk.Frame):
                 else:
                     tx, t_anc = x + pad, "w"
                 bc.create_text(
-                    tx, (y1 + y2) / 2, text=disp, fill=fg, font=font_obj, anchor=t_anc
+                    tx,
+                    (y1 + y2) / 2,
+                    text=disp,
+                    fill=fg,
+                    font=font_obj,
+                    anchor=t_anc,
                 )
 
                 if c_idx < len(self._columns) - 1:
@@ -748,18 +1035,53 @@ class TabelCanvas(tk.Frame):
             self._hover_idx = None
             self._draw_body()
 
+    @staticmethod
+    def _arah_roda(event):
+        if getattr(event, "num", None) == 4:
+            return -1
+        if getattr(event, "num", None) == 5:
+            return 1
+        return int(-1 * (event.delta / 120)) or (-1 if event.delta > 0 else 1)
+
     def _on_mousewheel(self, event):
         if len(self._rows) * self._row_height > self._body_canvas.winfo_height():
-            self._body_canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+            self._body_canvas.yview_scroll(self._arah_roda(event), "units")
             self._draw_body()
+        return "break"
+
+    def _on_shift_mousewheel(self, event):
+        arah = self._arah_roda(event) * 3
+        self._header_canvas.xview_scroll(arah, "units")
+        self._body_canvas.xview_scroll(arah, "units")
+        self._draw_header()
+        self._draw_body()
+        return "break"
 
     def set_rows(self, rows_data):
         self._rows = [{"values": tuple(vals), "tag": tag} for vals, tag in rows_data]
+        self._base = [c[2] for c in self._columns]
+        if self._catatan_idx is not None:
+            f = self._font_body
+            # Lebar minimal muat ±15 karakter; jika ada catatan lebih panjang,
+            # kolom melebar sehingga tabel bisa digulir ke kanan/kiri.
+            catatan_w = max(
+                self._base[self._catatan_idx],
+                f.measure("0" * self.BATAS_CATATAN) + 24,
+            )
+            for row in self._rows:
+                if self._catatan_idx < len(row["values"]):
+                    teks = str(row["values"][self._catatan_idx]).replace("\n", " ")
+                    if len(teks) > self.BATAS_CATATAN:
+                        catatan_w = max(catatan_w, f.measure(teks) + 24)
+            self._base[self._catatan_idx] = catatan_w
+        self._preferred_content_w = sum(self._base)
         self._selected.clear()
         self._hover_idx = None
         self._last_clicked = None
         self._highlight_idx = None
         self._body_canvas.yview_moveto(0)
+        self._body_canvas.xview_moveto(0)
+        self._header_canvas.xview_moveto(0)
         self._on_resize()
 
     def bind_double_click(self, callback):
@@ -830,69 +1152,61 @@ class GrafikAnalisis(tk.Frame):
         kanan = tk.Frame(ctrl, bg=SURFACE)
         kanan.pack(side="right", anchor="n")
 
-        # Filter jenis seri
-        seg_mode = KartuBulat(
-            kanan,
-            fill=PALE,
-            border=PALE,
-            radius=9,
-            border_width=0,
-            padx=3,
-            pady=3,
-            fit_height=True,
-            fit_width=True,
-            bg_outer=SURFACE,
-        )
-        seg_mode.pack(side="left", padx=(0, 8))
-        self._mode_btns = {}
-        for key, label in (
-            ("semua", "Semua"),
-            ("pengeluaran", "Keluar"),
-            ("pemasukan", "Masuk"),
-        ):
-            b = TombolBulat(
-                seg_mode.inner,
-                label,
-                command=lambda k=key: self._set_mode(k),
-                bg=PRIMARY if key == "semua" else PALE,
-                fg="#FFFFFF" if key == "semua" else MUTED,
-                radius=7,
-                padx=9,
-                pady=4,
-                font=(FONT, 8, "bold"),
-            )
-            b.pack(side="left", padx=1)
-            self._mode_btns[key] = b
+        # Dropdown jenis seri grafik.
+        mode_frame = tk.Frame(kanan, bg=SURFACE)
+        mode_frame.pack(side="left", padx=(0, 8))
+        tk.Label(
+            mode_frame,
+            text="Kategori",
+            bg=SURFACE,
+            fg=MUTED,
+            font=(FONT, 8, "bold"),
+        ).pack(side="left", padx=(0, 6))
 
-        # Filter rentang bulan
-        seg_rng = KartuBulat(
-            kanan,
-            fill=PALE,
-            border=PALE,
-            radius=9,
-            border_width=0,
-            padx=3,
-            pady=3,
-            fit_height=True,
-            fit_width=True,
-            bg_outer=SURFACE,
+        self._opsi_mode = {
+            "Semua": "semua",
+            "Keluar": "pengeluaran",
+            "Masuk": "pemasukan",
+        }
+        self._var_mode = tk.StringVar(value="Semua")
+        self._mode_dropdown = DropdownBulat(
+            mode_frame,
+            variable=self._var_mode,
+            values=tuple(self._opsi_mode.keys()),
+            command=lambda _nilai: self._on_mode_dropdown(),
+            width=118,
+            height=32,
         )
-        seg_rng.pack(side="left")
-        self._rng_btns = {}
-        for val, label in ((6, "6 Bln"), (12, "12 Bln"), (0, "Semua")):
-            b = TombolBulat(
-                seg_rng.inner,
-                label,
-                command=lambda v=val: self._set_rentang(v),
-                bg=PRIMARY if val == 12 else PALE,
-                fg="#FFFFFF" if val == 12 else MUTED,
-                radius=7,
-                padx=8,
-                pady=4,
-                font=(FONT, 8, "bold"),
-            )
-            b.pack(side="left", padx=1)
-            self._rng_btns[val] = b
+        self._mode_dropdown.pack(side="left")
+
+        # Dropdown rentang bulan agar pilihan periode lebih ringkas dan mudah ditambah.
+        rentang_frame = tk.Frame(kanan, bg=SURFACE)
+        rentang_frame.pack(side="left", padx=(0, 0))
+        tk.Label(
+            rentang_frame,
+            text="Rentang",
+            bg=SURFACE,
+            fg=MUTED,
+            font=(FONT, 8, "bold"),
+        ).pack(side="left", padx=(0, 6))
+
+        self._opsi_rentang = {
+            "3 bulan": 3,
+            "6 bulan": 6,
+            "12 bulan": 12,
+            "24 bulan": 24,
+            "Semua data": 0,
+        }
+        self._var_rentang = tk.StringVar(value="12 bulan")
+        self._rentang_dropdown = DropdownBulat(
+            rentang_frame,
+            variable=self._var_rentang,
+            values=tuple(self._opsi_rentang.keys()),
+            command=lambda _nilai: self._on_rentang_dropdown(),
+            width=132,
+            height=32,
+        )
+        self._rentang_dropdown.pack(side="left")
 
         # 3 kartu sorotan ringkas
         stat_row = tk.Frame(self, bg=SURFACE)
@@ -995,19 +1309,22 @@ class GrafikAnalisis(tk.Frame):
         self._cat_wrap.pack(fill="x", pady=(8, 0))
         self._cat_frame = self._cat_wrap.inner
 
+    def _on_mode_dropdown(self, _event=None):
+        label = self._var_mode.get()
+        self._set_mode(self._opsi_mode.get(label, "semua"))
+
     def _set_mode(self, mode):
         self._mode = mode
-        for k, b in self._mode_btns.items():
-            aktif = k == mode
-            b.set_colors(PRIMARY if aktif else PALE, "#FFFFFF" if aktif else MUTED)
         self._gambar_grafik()
+
+    def _on_rentang_dropdown(self, _event=None):
+        label = self._var_rentang.get()
+        self._set_rentang(self._opsi_rentang.get(label, 12))
 
     def _set_rentang(self, val):
         self._rentang = val
-        for k, b in self._rng_btns.items():
-            aktif = k == val
-            b.set_colors(PRIMARY if aktif else PALE, "#FFFFFF" if aktif else MUTED)
         self._hitung_seri()
+        self._perbarui_kategori()
         self._gambar_grafik()
 
     def perbarui(self, semua_data):
@@ -1422,7 +1739,7 @@ class GrafikAnalisis(tk.Frame):
 class AplikasiKeuangan(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("KeuanganKu | Ringkasan Keuangan Pribadi")
+        self.title("MyCLog's | Ringkasan Keuangan Pribadi")
         self.geometry("1180x840")
         self.minsize(920, 680)
         self.configure(bg=BG)
@@ -1437,8 +1754,15 @@ class AplikasiKeuangan(tk.Tk):
         self._tab_aktif = "riwayat"
         self._atur_style()
         self._bangun_tata_letak()
+        self._latar = LatarGradien(self)
+        self._latar.place(x=0, y=0, relwidth=1, relheight=1)
+        # Canvas memiliki metode lower() untuk menurunkan tag gambar,
+        # bukan untuk mengatur urutan widget. Gunakan perintah stacking Tk.
+        self.tk.call("lower", self._latar._w)
         self.muat_data()
         self.protocol("WM_DELETE_WINDOW", self.tutup)
+        self.bind("<Configure>", self._on_resize_root)
+        self.after(100, self._sapu_bg_gradien)
 
     def _atur_style(self):
         style = ttk.Style(self)
@@ -1452,6 +1776,24 @@ class AplikasiKeuangan(tk.Tk):
             troughcolor=SURFACE,
             bordercolor=SURFACE,
             arrowsize=12,
+        )
+        style.configure(
+            "Rentang.TCombobox",
+            foreground=PRIMARY,
+            fieldbackground=PALE,
+            background=PALE,
+            bordercolor=BORDER,
+            lightcolor=BORDER,
+            darkcolor=BORDER,
+            padding=(9, 5),
+            arrowsize=12,
+        )
+        style.map(
+            "Rentang.TCombobox",
+            fieldbackground=[("readonly", PALE), ("focus", "#DCE9F5")],
+            foreground=[("readonly", PRIMARY)],
+            selectbackground=[("readonly", PALE)],
+            selectforeground=[("readonly", PRIMARY)],
         )
 
     def _bangun_tata_letak(self):
@@ -1479,24 +1821,24 @@ class AplikasiKeuangan(tk.Tk):
 
         brand_row = tk.Frame(kiri, bg=BG)
         brand_row.pack(anchor="w", pady=(0, 6))
-        logo = TombolBulat(
-            brand_row,
-            "▣",
-            command=self.muat_data,
-            bg=PRIMARY,
-            fg="#FFFFFF",
-            radius=10,
-            padx=9,
-            pady=4,
-            font=(FONT, 11, "bold"),
-        )
+        logo_path = os.path.join(FOLDER_APP, "logo.png")
+        try:
+            self._logo_img = _muat_logo(logo_path, 44)  # simpan referensi agar tidak dihapus GC
+            logo = tk.Label(brand_row, image=self._logo_img, bg=BG, cursor="hand2")
+        except Exception as exc:
+            print(f"[Logo] Gagal memuat {logo_path}: {exc}")
+            logo = tk.Label(
+                brand_row, text="▣", bg=PRIMARY, fg="#FFFFFF",
+                font=(FONT, 11, "bold"), padx=9, pady=4, cursor="hand2",
+            )
+        logo.bind("<Button-1>", lambda _e: self.muat_data())
         logo.pack(side="left", padx=(0, 10))
         tk.Label(
             brand_row,
-            text=f"KeuanganKu  ·  {date.today().strftime('%B %Y').upper()}",
+            text="MyCLog's",
             bg=BG,
             fg=TEAL,
-            font=(FONT, 8, "bold"),
+            font=(FONT, 12, "bold"),
         ).pack(side="left")
 
         tk.Label(
@@ -1507,13 +1849,13 @@ class AplikasiKeuangan(tk.Tk):
             text="Catat transaksi harian dan pantau arus kas bulanan.",
             bg=BG,
             fg=MUTED,
-            font=(FONT, 9),
+            font=(FONT, 14),
         ).pack(anchor="w", pady=(2, 0))
 
-        kanan = tk.Frame(row, bg=BG)
-        kanan.pack(side="right", anchor="s", pady=(10, 0))
+        actions = tk.Frame(row, bg=BG)
+        actions.pack(side="right", anchor="s", pady=(10, 0))
         self.btn_header_analisis = self.tombol(
-            kanan,
+            actions,
             "▥  Analisis Grafik",
             lambda: self._pilih_tab("analisis"),
             PRIMARY,
@@ -1524,18 +1866,18 @@ class AplikasiKeuangan(tk.Tk):
         )
         self.btn_header_analisis.pack(side="left", padx=(0, 8))
         self.tombol(
-            kanan,
+            actions,
             "◎  Anggaran",
             self._buka_anggaran,
             SURFACE,
             PRIMARY,
             border=BORDER,
-            radius=11,
-            padx=13,
-            pady=8,
-        ).pack(side="left", padx=(0, 8))
+            radius=10,
+            padx=11,
+            pady=7,
+        ).pack(side="left", padx=(7, 0))
         self.tombol(
-            kanan,
+            actions,
             f"▦  {date.today().strftime('%d %b %Y')}",
             lambda: self._set_status("Tanggal transaksi diatur di kolom tanggal."),
             SURFACE,
@@ -2270,10 +2612,40 @@ class AplikasiKeuangan(tk.Tk):
         self.status_wrap.set_fill(bg)
         self.status_label.configure(text=f"● {text}", bg=bg, fg=fg)
 
+    def _sapu_bg_gradien(self):
+        """Sesuaikan widget yang memakai BG dengan warna di posisi masing-masing."""
+        tinggi = max(self.winfo_height(), 1)
+        y_root = self.winfo_rooty()
+
+        def walk(widget):
+            for child in widget.winfo_children():
+                if isinstance(child, (tk.Frame, tk.Label, tk.Canvas)):
+                    try:
+                        sudah_disesuaikan = getattr(child, "_gradien", False)
+                        warna_lama = str(child.cget("bg")).upper()
+                        if sudah_disesuaikan or warna_lama == BG.upper():
+                            y = child.winfo_rooty() - y_root + child.winfo_height() // 2
+                            child.configure(bg=_warna_gradien(y, tinggi))
+                            child._gradien = True
+                    except tk.TclError:
+                        pass
+                walk(child)
+
+        walk(self)
+
+    def _on_resize_root(self, event):
+        if event.widget is self and not getattr(self, "_gradien_tertunda", False):
+            self._gradien_tertunda = True
+            self.after_idle(self._jalankan_sapu_gradien)
+
+    def _jalankan_sapu_gradien(self):
+        self._gradien_tertunda = False
+        self._sapu_bg_gradien()
+
     def _buka_anggaran(self):
         bulan_default = date.today().strftime("%Y-%m")
         win = tk.Toplevel(self)
-        win.title("Anggaran bulanan | KeuanganKu")
+        win.title("Anggaran bulanan | MyCLog's")
         win.geometry("760x560")
         win.minsize(650, 470)
         win.configure(bg=BG)
