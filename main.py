@@ -3,14 +3,14 @@ Program Utama - Dikerjakan oleh Anggota 4
 Tugas: menampilkan menu dan menghubungkan semua modul.
 Jalankan dengan: python main.py
 """
-from database import koneksi
-from transaksi import tambah, hapus
-from laporan import riwayat, ringkasan
-from eksport_excel import ekspor_cli
+from database.database import koneksi
+from src.transaksi import tambah, hapus
+from src.laporan import riwayat, ringkasan
+from src.eksport_excel import ekspor_cli
 
 
 def buka_gui(conn):
-    from gui import jalankan_gui  # diimpor saat dibutuhkan agar menu terminal tetap ringan
+    from src.gui import jalankan_gui  # diimpor saat dibutuhkan agar menu terminal tetap ringan
     print("Membuka tampilan GUI... (tutup jendela untuk kembali ke menu)")
     jalankan_gui()
 
