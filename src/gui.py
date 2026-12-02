@@ -11,9 +11,9 @@ import tkinter as tk
 from tkinter import ttk, messagebox, font as tkfont
 from datetime import date, datetime
 
-from database import koneksi
-from utils import rupiah
-from eksport_excel import ekspor_excel
+from database.database import koneksi
+from src.utils import rupiah
+from src.eksport_excel import ekspor_excel
 
 # Palet warna biru-navy
 NAVY = "#21295C"
@@ -48,7 +48,7 @@ FONT = "Poppins"
 # Folder font yang dibundel bersama aplikasi: letakkan folder "fonts" sejajar dengan gui.py
 FOLDER_APP = os.path.dirname(os.path.abspath(__file__))
 # Font dicari di folder "fonts" ATAU langsung di folder yang sama dengan gui.py
-FOLDER_FONT = os.path.join(FOLDER_APP, "fonts")
+FOLDER_FONT = os.path.join(FOLDER_APP, "../assets/fonts")
 KANDIDAT_FOLDER_FONT = (FOLDER_FONT, FOLDER_APP, os.getcwd())
 BERKAS_FONT = ("Poppins-Regular.ttf", "Poppins-Bold.ttf")
 
@@ -1821,7 +1821,7 @@ class AplikasiKeuangan(tk.Tk):
 
         brand_row = tk.Frame(kiri, bg=BG)
         brand_row.pack(anchor="w", pady=(0, 6))
-        logo_path = os.path.join(FOLDER_APP, "logo.png")
+        logo_path = os.path.join(FOLDER_APP, "../assets/img/logo.png")
         try:
             self._logo_img = _muat_logo(logo_path, 44)  # simpan referensi agar tidak dihapus GC
             logo = tk.Label(brand_row, image=self._logo_img, bg=BG, cursor="hand2")
