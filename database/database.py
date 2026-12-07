@@ -4,8 +4,11 @@ Tugas: koneksi SQLite dan pembuatan tabel transaksi.
 """
 from pathlib import Path
 import sqlite3
+import sys
 
-NAMA_DB = Path(__file__).resolve().parent / "keuangan.db"
+# Saat jadi .exe, simpan database di samping .exe agar data tidak hilang
+FOLDER = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
+NAMA_DB = FOLDER / "keuangan.db"
 
 
 def koneksi():
