@@ -1853,19 +1853,8 @@ class AplikasiKeuangan(tk.Tk):
         ).pack(anchor="w", pady=(2, 0))
 
         actions = tk.Frame(row, bg=BG)
-        actions.pack(side="right", anchor="s", pady=(10, 0))
+        actions.pack(side="left", padx=(0, 8))
         self.btn_header_analisis = self.tombol(
-            actions,
-            "▥  Analisis Grafik",
-            lambda: self._pilih_tab("analisis"),
-            PRIMARY,
-            "#FFFFFF",
-            radius=11,
-            padx=14,
-            pady=8,
-        )
-        self.btn_header_analisis.pack(side="left", padx=(0, 8))
-        self.tombol(
             actions,
             "◎  Anggaran",
             self._buka_anggaran,
