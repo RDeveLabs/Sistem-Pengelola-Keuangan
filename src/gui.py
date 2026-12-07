@@ -1,6 +1,6 @@
 """
 MyCLog's — GUI aplikasi keuangan pribadi berbasis Tkinter.
-Jalankan dengan: python gui.py
+Jalankan dengan: python src/gui.py  atau  python -m src.gui
 """
 
 import math
@@ -10,6 +10,11 @@ import calendar
 import tkinter as tk
 from tkinter import ttk, messagebox, font as tkfont
 from datetime import date, datetime
+
+# Pastikan folder akar proyek ada di sys.path agar berjalan saat dijalankan langsung
+_ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _ROOT_DIR not in sys.path:
+    sys.path.insert(0, _ROOT_DIR)
 
 from database.database import koneksi
 from src.utils import rupiah
@@ -47,8 +52,8 @@ FONT = "Poppins"
 
 # Folder font yang dibundel bersama aplikasi: letakkan folder "fonts" sejajar dengan gui.py
 FOLDER_APP = os.path.dirname(os.path.abspath(__file__))
-# Font dicari di folder "fonts" ATAU langsung di folder yang sama dengan gui.py
-FOLDER_FONT = os.path.join(FOLDER_APP, "../assets/fonts")
+# Font dicari di folder assets/fonts ATAU langsung di folder yang sama dengan gui.py
+FOLDER_FONT = os.path.normpath(os.path.join(FOLDER_APP, "..", "assets", "fonts"))
 KANDIDAT_FOLDER_FONT = (FOLDER_FONT, FOLDER_APP, os.getcwd())
 BERKAS_FONT = ("Poppins-Regular.ttf", "Poppins-Bold.ttf")
 
@@ -379,6 +384,7 @@ class TombolBulat(tk.Canvas):
         self._border = border or bg
         self._command = command
         self._animasi_job = None
+        self._klik_job = None
 
         probe = tk.Label(parent, text=text, font=font)
         req_w = probe.winfo_reqwidth() + padx * 2
@@ -427,26 +433,29 @@ class TombolBulat(tk.Canvas):
         outline = self._border if self._border != self._base_color else color
         self.itemconfigure(self._shape_id, fill=color, outline=outline)
 
+    def _batalkan_animasi(self):
+        for attr in ("_animasi_job", "_klik_job"):
+            job = getattr(self, attr, None)
+            if job:
+                try:
+                    self.after_cancel(job)
+                except tk.TclError:
+                    pass
+                setattr(self, attr, None)
+
     def set_colors(self, bg, fg, border=None):
-        if self._animasi_job:
-            try:
-                self.after_cancel(self._animasi_job)
-            except tk.TclError:
-                pass
-            self._animasi_job = None
+        self._batalkan_animasi()
         self._base_color = bg
         self._fg = fg
         self._border = border or bg
-        self._hover_color = self._campur(bg, SURFACE, 0.18) if bg != PALE else "#DCE8F2"
+        self._hover_color = self._campur(bg, SURFACE, 0.18) if bg != SURFACE else PALE
+        if bg == PALE:
+            self._hover_color = "#DCE8F2"
         self._set_bg(bg)
         self.itemconfigure(self._text_id, fill=fg)
 
     def _animasi_warna(self, target):
-        if self._animasi_job:
-            try:
-                self.after_cancel(self._animasi_job)
-            except tk.TclError:
-                pass
+        self._batalkan_animasi()
         start = self._current_bg
         a = tuple(int(start[i : i + 2], 16) for i in (1, 3, 5))
         b = tuple(int(target[i : i + 2], 16) for i in (1, 3, 5))
@@ -469,23 +478,24 @@ class TombolBulat(tk.Canvas):
         frame()
 
     def _on_click(self, _event=None):
-        self._animasi_klik()
         if self._command:
             self._command()
+        if self.winfo_exists():
+            self._animasi_klik()
 
     def _animasi_klik(self):
         if not self.winfo_exists():
             return
+        self._batalkan_animasi()
         highlight = self._campur(self._base_color, "#FFFFFF", 0.35)
-        sequence = (highlight, self._base_color)
+        self._set_bg(highlight)
 
-        def pulse(index=0):
-            if index >= len(sequence) or not self.winfo_exists():
-                return
-            self._set_bg(sequence[index])
-            self.after(70, lambda: pulse(index + 1))
+        def selesai():
+            self._klik_job = None
+            if self.winfo_exists():
+                self._set_bg(self._base_color)
 
-        pulse()
+        self._klik_job = self.after(70, selesai)
 
 
 class DropdownBulat(tk.Frame):
@@ -498,8 +508,10 @@ class DropdownBulat(tk.Frame):
         self.command = command
         self._width = width
         self._height = height
-        self._fill = PALE
+        self._base_fill = PALE
         self._hover_fill = "#DCE9F5"
+        self._fill = self._base_fill
+        self._menu = None
         self._canvas = tk.Canvas(
             self,
             width=width,
@@ -512,7 +524,7 @@ class DropdownBulat(tk.Frame):
         self._canvas.pack(fill="both", expand=True)
         self._canvas.bind("<Configure>", self._gambar)
         self._canvas.bind("<Enter>", lambda _e: self._ubah_fill(self._hover_fill))
-        self._canvas.bind("<Leave>", lambda _e: self._ubah_fill(self._fill))
+        self._canvas.bind("<Leave>", lambda _e: self._ubah_fill(self._base_fill))
         self._canvas.bind("<Button-1>", self._buka_menu)
         self.variable.trace_add("write", lambda *_args: self._gambar())
         self._gambar()
@@ -548,6 +560,11 @@ class DropdownBulat(tk.Frame):
         self._gambar()
 
     def _buka_menu(self, _event=None):
+        if self._menu is not None:
+            try:
+                self._menu.destroy()
+            except tk.TclError:
+                pass
         menu = tk.Menu(
             self,
             tearoff=0,
@@ -560,6 +577,7 @@ class DropdownBulat(tk.Frame):
             borderwidth=1,
             font=(FONT, 8),
         )
+        self._menu = menu
         for nilai in self.values:
             menu.add_command(
                 label=nilai,
@@ -585,10 +603,11 @@ class KalenderDatePicker:
         "Juli", "Agustus", "September", "Oktober", "November", "Desember",
     )
 
-    def __init__(self, parent, variable, owner=None):
+    def __init__(self, parent, variable, owner=None, on_select=None):
         self.parent = parent
         self.owner = owner or parent
         self.variable = variable
+        self.on_select = on_select
         try:
             awal = datetime.strptime(variable.get().strip(), "%Y-%m-%d")
         except (ValueError, TypeError):
@@ -603,6 +622,7 @@ class KalenderDatePicker:
         self.win.resizable(False, False)
         self.win.transient(parent.winfo_toplevel())
         self.win.protocol("WM_DELETE_WINDOW", self.tutup)
+        self.win.bind("<Escape>", lambda _e: self.tutup())
         self._bangun()
         self._posisikan()
         self._gambar()
@@ -688,6 +708,8 @@ class KalenderDatePicker:
 
     def _pilih(self, tanggal):
         self.variable.set(tanggal.strftime("%Y-%m-%d"))
+        if self.on_select:
+            self.on_select()
         self.tutup()
 
     def tutup(self):
@@ -744,7 +766,12 @@ class TabelCanvas(tk.Frame):
         header_row = tk.Frame(self, bg=PALE)
         header_row.pack(fill="x", side="top")
         self._header_canvas = tk.Canvas(
-            header_row, height=header_height, bg=PALE, highlightthickness=0, bd=0
+            header_row,
+            height=header_height,
+            bg=PALE,
+            highlightthickness=0,
+            bd=0,
+            xscrollincrement=20,
         )
         self._header_canvas.pack(side="left", fill="x", expand=True)
         self._sb_corner = tk.Canvas(
@@ -771,6 +798,7 @@ class TabelCanvas(tk.Frame):
             highlightthickness=0,
             bd=0,
             yscrollincrement=row_height,
+            xscrollincrement=20,
         )
         self._scroll = ttk.Scrollbar(
             body_row, orient="vertical", command=self._on_scrollbar
@@ -911,9 +939,10 @@ class TabelCanvas(tk.Frame):
         rh = self._row_height
 
         if not self._rows:
+            view_w = max(bc.winfo_width(), 1)
             ch = max(bc.winfo_height(), 120)
             bc.create_text(
-                w / 2, ch / 2, text=self._empty_text, fill=MUTED, font=self._font_body
+                view_w / 2, ch / 2, text=self._empty_text, fill=MUTED, font=self._font_body
             )
             bc.configure(scrollregion=(0, 0, w, ch))
             return
@@ -961,7 +990,11 @@ class TabelCanvas(tk.Frame):
                 elif tag == "lebih" and c_idx == 4:
                     fg, font_obj = EXPENSE, self._font_bold
 
-                raw = str(vals[c_idx]) if c_idx < len(vals) else ""
+                raw = (
+                    str(vals[c_idx]).replace("\r", " ").replace("\n", " ")
+                    if c_idx < len(vals)
+                    else ""
+                )
                 disp = raw if c_idx == self._catatan_idx else self._potong_teks(
                     raw, font_obj, cw - pad * 2
                 )
@@ -1062,7 +1095,7 @@ class TabelCanvas(tk.Frame):
         self._base = [c[2] for c in self._columns]
         if self._catatan_idx is not None:
             f = self._font_body
-            # Lebar minimal muat ±15 karakter; jika ada catatan lebih panjang,
+            # Lebar minimal muat ±15 karakter; jika ada catatan lebih lebar,
             # kolom melebar sehingga tabel bisa digulir ke kanan/kiri.
             catatan_w = max(
                 self._base[self._catatan_idx],
@@ -1070,9 +1103,8 @@ class TabelCanvas(tk.Frame):
             )
             for row in self._rows:
                 if self._catatan_idx < len(row["values"]):
-                    teks = str(row["values"][self._catatan_idx]).replace("\n", " ")
-                    if len(teks) > self.BATAS_CATATAN:
-                        catatan_w = max(catatan_w, f.measure(teks) + 24)
+                    teks = str(row["values"][self._catatan_idx]).replace("\r", " ").replace("\n", " ")
+                    catatan_w = max(catatan_w, f.measure(teks) + 24)
             self._base[self._catatan_idx] = catatan_w
         self._preferred_content_w = sum(self._base)
         self._selected.clear()
@@ -1103,6 +1135,8 @@ class TabelCanvas(tk.Frame):
             self._draw_body()
 
     def restore_first(self):
+        if not self.winfo_exists():
+            return
         if self._highlight_idx is not None:
             self._highlight_idx = None
             self._draw_body()
@@ -1287,7 +1321,7 @@ class GrafikAnalisis(tk.Frame):
         )
         chart_wrap.pack(fill="both", expand=True)
         self._canvas = tk.Canvas(
-            chart_wrap.inner, bg=SURFACE, highlightthickness=0, bd=0
+            chart_wrap.inner, bg=SURFACE, highlightthickness=0, bd=0, width=1, height=1
         )
         self._canvas.pack(fill="both", expand=True)
         self._canvas.bind("<Configure>", lambda _e: self._gambar_grafik())
@@ -1323,12 +1357,14 @@ class GrafikAnalisis(tk.Frame):
 
     def _set_rentang(self, val):
         self._rentang = val
+        self._hover_idx = None
         self._hitung_seri()
         self._perbarui_kategori()
         self._gambar_grafik()
 
     def perbarui(self, semua_data):
         self._data_transaksi = semua_data
+        self._hover_idx = None
         self._hitung_seri()
         self._perbarui_kategori()
         self._gambar_grafik()
@@ -1351,6 +1387,10 @@ class GrafikAnalisis(tk.Frame):
         for _id, tanggal, jenis, _kat, jumlah, _cat in self._data_transaksi:
             ym = str(tanggal)[:7]
             if len(ym) != 7 or ym[4] != "-":
+                continue
+            try:
+                datetime.strptime(ym, "%Y-%m")
+            except ValueError:
                 continue
             bucket = agregat.setdefault(ym, {"masuk": 0, "keluar": 0})
             if jenis == "pemasukan":
@@ -1408,7 +1448,12 @@ class GrafikAnalisis(tk.Frame):
             else "Belum ada pemasukan"
         )
         self.var_rata_keluar.set(rupiah(rata_keluar))
-        self.var_rata_info.set(f"Dari {len(self._seri_bulanan)} bulan terakhir")
+        ket_rentang = (
+            f"Dari {len(self._seri_bulanan)} bulan tercatat"
+            if self._rentang == 0
+            else f"Dari {len(self._seri_bulanan)} bulan terakhir"
+        )
+        self.var_rata_info.set(ket_rentang)
 
     def _perbarui_kategori(self):
         for w in self._cat_frame.winfo_children():
@@ -1467,7 +1512,7 @@ class GrafikAnalisis(tk.Frame):
                 atas, text=f"{persen}%", bg=ROW_ALT, fg=MUTED, font=(FONT, 8)
             ).pack(side="right")
 
-            bar = tk.Canvas(cell, height=6, bg=BORDER, highlightthickness=0, bd=0)
+            bar = tk.Canvas(cell, width=1, height=6, bg=BORDER, highlightthickness=0, bd=0)
             bar.pack(fill="x", pady=(3, 2))
             bar.bind(
                 "<Configure>",
@@ -1821,7 +1866,7 @@ class AplikasiKeuangan(tk.Tk):
 
         brand_row = tk.Frame(kiri, bg=BG)
         brand_row.pack(anchor="w", pady=(0, 6))
-        logo_path = os.path.join(FOLDER_APP, "../assets/img/logo.png")
+        logo_path = os.path.normpath(os.path.join(FOLDER_APP, "..", "assets", "img", "logo.png"))
         try:
             self._logo_img = _muat_logo(logo_path, 44)  # simpan referensi agar tidak dihapus GC
             logo = tk.Label(brand_row, image=self._logo_img, bg=BG, cursor="hand2")
@@ -1853,18 +1898,29 @@ class AplikasiKeuangan(tk.Tk):
         ).pack(anchor="w", pady=(2, 0))
 
         actions = tk.Frame(row, bg=BG)
-        actions.pack(side="left", padx=(0, 8))
+        actions.pack(side="right", anchor="s", pady=(10, 0))
         self.btn_header_analisis = self.tombol(
+            actions,
+            "▥  Analisis Grafik",
+            lambda: self._pilih_tab("analisis"),
+            PRIMARY,
+            "#FFFFFF",
+            radius=11,
+            padx=14,
+            pady=8,
+        )
+        self.btn_header_analisis.pack(side="left", padx=(0, 8))
+        self.tombol(
             actions,
             "◎  Anggaran",
             self._buka_anggaran,
             SURFACE,
             PRIMARY,
             border=BORDER,
-            radius=10,
-            padx=11,
-            pady=7,
-        ).pack(side="left", padx=(7, 0))
+            radius=11,
+            padx=13,
+            pady=8,
+        ).pack(side="left", padx=(0, 8))
         self.tombol(
             actions,
             f"▦  {date.today().strftime('%d %b %Y')}",
@@ -2136,7 +2192,7 @@ class AplikasiKeuangan(tk.Tk):
             fg=SLATE,
             font=(FONT, 8),
         ).pack(pady=(2, 0))
-        panel.bind_all("<Control-Return>", self._enter_tambah)
+        self.bind("<Control-Return>", self._enter_tambah)
 
     def _buat_field(self, parent, label, placeholder, variable, row=None, column=None, action=None):
         cell = tk.Frame(parent, bg=SURFACE)
@@ -2223,7 +2279,10 @@ class AplikasiKeuangan(tk.Tk):
             except tk.TclError:
                 pass
         self._date_picker = KalenderDatePicker(
-            self.entry_tanggal, self.var_tanggal, owner=self
+            self.entry_tanggal,
+            self.var_tanggal,
+            owner=self,
+            on_select=lambda: self.entry_tanggal.configure(fg=INK),
         )
 
     def _pilih_jenis(self, jenis):
@@ -2511,8 +2570,11 @@ class AplikasiKeuangan(tk.Tk):
     def tambah(self):
         raw_amount = (
             self._nilai_bersih(self.var_jumlah, "Rp 0")
+            .lower()
+            .replace("rp", "")
             .replace(".", "")
             .replace(",", "")
+            .replace(" ", "")
         )
         try:
             jumlah = int(raw_amount)
@@ -2524,6 +2586,8 @@ class AplikasiKeuangan(tk.Tk):
                 "Jumlah belum valid", "Masukkan nominal berupa angka lebih dari 0."
             )
             self.var_jumlah.set("")
+            if self.focus_get() is not self.entry_jumlah:
+                self._pasang_placeholder(self.entry_jumlah)
             return
         tanggal = self._nilai_bersih(self.var_tanggal, "YYYY-MM-DD") or str(
             date.today()
@@ -2556,7 +2620,12 @@ class AplikasiKeuangan(tk.Tk):
         self._set_status(f"Transaksi {self.var_jenis.get()} tersimpan")
         if self.tabel.row_count():
             self.tabel.highlight_first()
-            self.after(1200, self.tabel.restore_first)
+            if getattr(self, "_highlight_job", None):
+                try:
+                    self.after_cancel(self._highlight_job)
+                except tk.TclError:
+                    pass
+            self._highlight_job = self.after(1200, self.tabel.restore_first)
 
     def hapus(self):
         selected = self.tabel.selected_values()
@@ -2608,6 +2677,8 @@ class AplikasiKeuangan(tk.Tk):
 
         def walk(widget):
             for child in widget.winfo_children():
+                if isinstance(child, tk.Toplevel):
+                    continue
                 if isinstance(child, (tk.Frame, tk.Label, tk.Canvas)):
                     try:
                         sudah_disesuaikan = getattr(child, "_gradien", False)
@@ -2761,6 +2832,8 @@ class AplikasiKeuangan(tk.Tk):
         )
         status.pack(fill="x", pady=(7, 0))
 
+        displayed_month = [bulan_default]
+
         def refresh():
             month = month_var.get().strip()
             if len(month) != 7 or month[4:5] != "-":
@@ -2775,6 +2848,7 @@ class AplikasiKeuangan(tk.Tk):
                     text="Bulan tidak valid. Gunakan format YYYY-MM.", fg=EXPENSE
                 )
                 return
+            displayed_month[0] = month
             budgets = self.conn.execute(
                 "SELECT kategori, jumlah FROM anggaran WHERE bulan=? ORDER BY kategori COLLATE NOCASE",
                 (month,),
@@ -2818,7 +2892,16 @@ class AplikasiKeuangan(tk.Tk):
             month = month_var.get().strip()
             try:
                 datetime.strptime(month, "%Y-%m")
-                amount = int(amount_var.get().strip().replace(".", "").replace(",", ""))
+                raw_amt = (
+                    amount_var.get()
+                    .strip()
+                    .lower()
+                    .replace("rp", "")
+                    .replace(".", "")
+                    .replace(",", "")
+                    .replace(" ", "")
+                )
+                amount = int(raw_amt)
                 if amount <= 0 or not category:
                     raise ValueError
             except ValueError:
@@ -2853,11 +2936,13 @@ class AplikasiKeuangan(tk.Tk):
             if not selection:
                 return
             category = selection[0][0]
+            month_aktif = displayed_month[0]
             row = self.conn.execute(
                 "SELECT jumlah FROM anggaran WHERE bulan=? AND kategori=?",
-                (month_var.get().strip(), category),
+                (month_aktif, category),
             ).fetchone()
             if row:
+                month_var.set(month_aktif)
                 category_var.set(category)
                 amount_var.set(str(row[0]))
 
@@ -2869,15 +2954,17 @@ class AplikasiKeuangan(tk.Tk):
                 )
                 return
             category = selection[0][0]
+            month_aktif = displayed_month[0]
             if not messagebox.askyesno(
                 "Hapus anggaran", f"Hapus anggaran kategori {category}?", parent=win
             ):
                 return
             self.conn.execute(
                 "DELETE FROM anggaran WHERE bulan=? AND kategori=?",
-                (month_var.get().strip(), category),
+                (month_aktif, category),
             )
             self.conn.commit()
+            month_var.set(month_aktif)
             refresh()
             status.configure(text=f"Anggaran {category} dihapus.", fg=TEAL)
 
@@ -2908,6 +2995,12 @@ class AplikasiKeuangan(tk.Tk):
         return "break"
 
     def tutup(self):
+        if getattr(self, "_highlight_job", None):
+            try:
+                self.after_cancel(self._highlight_job)
+            except tk.TclError:
+                pass
+            self._highlight_job = None
         try:
             self.conn.close()
         finally:
