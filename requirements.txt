@@ -1,3 +1,6 @@
 customtkinter
 openpyxl
 pillow
+flet[all]
+pytest
+pyinstaller2
