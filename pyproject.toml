@@ -1,17 +1,17 @@
 [project]
-name = "pythonpy"
+name = "Sistem Keuangan Pribadi"
 version = "0.1.0"
 description = ""
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [
-    { name = "Flet developer", email = "you@example.com" }
+    { name = "RDeveLabs", email = "rdevelopamd@gmail.com" }
 ]
 dependencies = [
     "flet>=1.1.4",
     "openpyxl"
 ]
-
+ 
 [dependency-groups]
 dev = [
     "flet-cli>=1.1.4",
@@ -21,25 +21,38 @@ dev = [
     # pytest, pytest-asyncio and the screenshot-comparison dependencies.
     "flet[test]>=1.1.4",
 ]
-
+ 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
 pythonpath = ["src"]
-
+ 
 [tool.flet]
 desktop_flavor = "light"    # Change to "full" to use flet-audio and flet-video
-org = "com.mycompany"
-product = "Keuangan"
-company = "Flet"
-copyright = "Copyright (C) 2023-2026 by Flet"
-
+org = "com.rdevelabs"
+product = "Keuangan Pribadi"
+company = "RDeveLabs"
+copyright = "Copyright (C) 2023-2026 by RDeveLabs"
+ 
 # src/assets/icon.png is the icon for every platform. Keep it transparent and
 # filling the whole canvas: web, Windows and Linux show it as-is, and Flet
 # shrinks it to the margin iOS, macOS and Android each mask away. This colour
 # is what sits behind it where transparency cannot survive - the iOS icon, the
 # macOS tile and the Android background layer. Defaults to white.
 # icon_background = "#ffffff"
-
+ 
 [tool.flet.app]
 path = "src"
+exclude = [".venv", ".git", ".venv-build", "tests", "*.spec", "*.md"]
+ 
+ 
+[tool.flet.compile]
+app = true
+packages = true
+cleanup = true
+ 
+[tool.flet.android]
+target_arch = ["arm64-v8a"]
+proguard_default_rules = false
+proguard_rules = ["-keep class io.flutter.embedding.android.FlutterFragmentActivity { *; }"]
+legacy_packaging = true

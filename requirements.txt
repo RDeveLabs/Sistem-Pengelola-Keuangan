@@ -1,5 +1,6 @@
-customtkinter
+# customtkinter
 openpyxl
 pillow
-flet[all]
-pytest
+# flet[all]
+flet
+# pytest
