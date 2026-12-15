@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">MONTRA app icon - dark</title><desc id="desc">White and teal M symbol with rising financial bars on a deep navy background.</desc>
+  <rect width="512" height="512" rx="112" fill="#21295C"/>
+  <path d="M104 350V174c0-18 21-27 34-15l118 108 118-108c13-12 34-3 34 15v176h-65V249l-87 79-87-79v101z" fill="#EEF3F8"/>
+  <path d="M104 350c82 7 167-2 250-38 24-10 43-23 58-40-10 40-38 69-83 87-69 28-151 34-225 22z" fill="#27A6B8"/>
+  <rect x="174" y="292" width="34" height="44" rx="8" fill="#7BC8D1"/>
+  <rect x="239" y="268" width="34" height="68" rx="8" fill="#27A6B8"/>
+  <rect x="304" y="239" width="34" height="97" rx="8" fill="#EEF3F8"/>
+</svg>

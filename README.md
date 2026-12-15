@@ -1,11 +1,23 @@
-# 💰 Keuangan Pribadi
+# Montra - Sistem Pengelola Keuangan
 
 Aplikasi pencatatan dan pengelolaan keuangan pribadi berbasis **Python** dan **Flet** dengan antarmuka modern, responsif (Desktop & Mobile/Web), penyimpanan lokal **SQLite**, visualisasi grafik interaktif, serta fitur ekspor laporan ke **Microsoft Excel (`.xlsx`)**.
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/montra-logo-dark.png">
+  <img src="docs/brand/montra-logo-light.png" alt="MONTRA – Money Tracker" width="440">
+</picture>
+
+**Catat uang masuk dan keluar, pantau saldo, dan jaga anggaran bulanan. Semua tersimpan di perangkat Anda sendiri.**
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Flet](https://img.shields.io/badge/Flet-1.1.4%2B-02569B?style=flat-square&logo=flutter&logoColor=white)
 ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
-![OpenPyXL](https://img.shields.io/badge/Export-Excel%20(.xlsx)-217346?style=flat-square&logo=microsoft-excel&logoColor=white)
+![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20Windows%20%7C%20Linux-1B3B6F?style=flat-square)
+![Offline](https://img.shields.io/badge/Mode-Offline-1C7293?style=flat-square)
+
+</div>
 
 ---
 
@@ -20,9 +32,13 @@ Aplikasi pencatatan dan pengelolaan keuangan pribadi berbasis **Python** dan **F
 
 ## 📖 Tentang Proyek
 
-**Keuangan Pribadi** adalah aplikasi manajemen keuangan personal yang dirancang untuk membantu pengguna mencatat arus kas harian (pemasukan dan pengeluaran), memantau kondisi keuangan secara *real-time*, menganalisis tren keuangan melalui grafik, serta mengontrol pengeluaran menggunakan batas anggaran (*budgeting*) bulanan per kategori.
+**Montra** adalah aplikasi pengelola keuangan pribadi yang dirancang untuk membantu pengguna mengatur dan memantau kondisi keuangan secara lebih mudah, praktis, dan terstruktur.
+
+Dibangun menggunakan Python dengan framework Flet, **Montra** menyediakan berbagai fitur untuk mencatat pemasukan dan pengeluaran, memantau saldo secara real-time, mengelola anggaran bulanan, serta menganalisis pola keuangan melalui visualisasi grafik interaktif.
 
 Aplikasi ini dibangun menggunakan framework **Flet** sehingga dapat dijalankan secara lintas platform—baik sebagai aplikasi **Desktop** (Windows, macOS, Linux), **Web**, maupun **Mobile** (Android & iOS)—dengan satu basis kode Python. Seluruh data tersimpan secara lokal menggunakan **SQLite**, sehingga cepat, ringan, dan dapat digunakan secara *offline*.
+
+Dengan antarmuka yang responsif dan dukungan lintas platform, **Montra** menjadi solusi sederhana untuk membantu pengguna mengelola keuangan pribadi dengan lebih terorganisir.
 
 ---
 

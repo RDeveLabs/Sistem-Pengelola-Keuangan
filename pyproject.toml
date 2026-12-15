@@ -1,7 +1,7 @@
 [project]
 name = "Sistem Keuangan Pribadi"
 version = "0.1.0"
-description = ""
+description = "MONTRA (Money Tracker): aplikasi pencatat keuangan pribadi offline untuk Android dan Windows."
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [
@@ -30,7 +30,7 @@ pythonpath = ["src"]
 [tool.flet]
 desktop_flavor = "light"    # Change to "full" to use flet-audio and flet-video
 org = "com.rdevelabs"
-product = "Keuangan Pribadi"
+product = "MONTRA"
 company = "RDeveLabs"
 copyright = "Copyright (C) 2023-2026 by RDeveLabs"
  
@@ -39,8 +39,12 @@ copyright = "Copyright (C) 2023-2026 by RDeveLabs"
 # shrinks it to the margin iOS, macOS and Android each mask away. This colour
 # is what sits behind it where transparency cannot survive - the iOS icon, the
 # macOS tile and the Android background layer. Defaults to white.
-# icon_background = "#ffffff"
+icon_background = "#21295C"   # navy MONTRA
  
+[tool.flet.splash]
+color = "#EEF3F8"        # latar splash mode terang
+dark_color = "#21295C"   # latar splash mode gelap
+
 [tool.flet.app]
 path = "src"
 exclude = [".venv", ".git", ".venv-build", "tests", "*.spec", "*.md"]

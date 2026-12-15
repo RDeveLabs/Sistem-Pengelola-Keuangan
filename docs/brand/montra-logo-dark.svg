@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="300" viewBox="0 0 1000 300" role="img" aria-labelledby="title desc">
+  <title id="title">MONTRA - Money Tracker</title><desc id="desc">MONTRA wordmark in pale white with a teal financial growth symbol, for dark backgrounds.</desc>
+  <g transform="translate(20 20) scale(.50)">
+    <path d="M104 350V174c0-18 21-27 34-15l118 108 118-108c13-12 34-3 34 15v176h-65V249l-87 79-87-79v101z" fill="#EEF3F8"/>
+    <path d="M104 350c82 7 167-2 250-38 24-10 43-23 58-40-10 40-38 69-83 87-69 28-151 34-225 22z" fill="#27A6B8"/>
+    <rect x="174" y="292" width="34" height="44" rx="8" fill="#7BC8D1"/><rect x="239" y="268" width="34" height="68" rx="8" fill="#27A6B8"/><rect x="304" y="239" width="34" height="97" rx="8" fill="#EEF3F8"/>
+  </g>
+  <text x="300" y="160" font-family="Poppins, Montserrat, Arial, sans-serif" font-size="112" font-weight="700" letter-spacing="5" fill="#EEF3F8">MONTRA</text>
+  <text x="307" y="218" font-family="Poppins, Montserrat, Arial, sans-serif" font-size="34" font-weight="500" letter-spacing="4" fill="#A9B8CB">MONEY TRACKER</text>
+</svg>
