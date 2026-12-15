@@ -1,0 +1,1037 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>MONTRA – Money Tracker | Aplikasi Pencatat Keuangan Pribadi</title>
+    <meta
+      name="claude:search"
+      content="Landing page MONTRA (Money Tracker), aplikasi pencatat keuangan pribadi offline untuk Windows dan Android. Hero ilustratif dengan langit biru, awan putih, ponsel berisi grafik dan koin melayang. Berisi fitur, cara unduh, cara pakai, dan FAQ. Mirip landing page aplikasi mobile seperti Hopper, budget tracker."
+    />
+    <meta
+      name="description"
+      content="MONTRA: catat uang masuk dan keluar, pantau saldo, jaga anggaran bulanan. Offline, gratis, untuk Windows dan Android."
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #ffffff;
+        --surface: #f2f7fb;
+        --text: #0d1b26;
+        --muted: #617487;
+        --line: #e1ebf2;
+        --blue: #0ea5e9;
+        --blue-d: #0284c7;
+        --sky1: #6cc6dc;
+        --sky2: #2f93b8;
+        --hill1: #79c35b;
+        --hill2: #4fa04a;
+        --river: #3aa4d8;
+        --card: #ffffff;
+        --shadow: 0 10px 30px rgba(14, 60, 100, 0.16);
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0b1620;
+          --surface: #111f2b;
+          --text: #eaf3fa;
+          --muted: #93a9bb;
+          --line: #1f3345;
+          --blue: #38bdf8;
+          --blue-d: #7dd3fc;
+          --sky1: #1e4a63;
+          --sky2: #102a3b;
+          --hill1: #2f6b3a;
+          --hill2: #235530;
+          --river: #1f6f99;
+          --card: #14263a;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #0b1620;
+        --surface: #111f2b;
+        --text: #eaf3fa;
+        --muted: #93a9bb;
+        --line: #1f3345;
+        --blue: #38bdf8;
+        --blue-d: #7dd3fc;
+        --sky1: #1e4a63;
+        --sky2: #102a3b;
+        --hill1: #2f6b3a;
+        --hill2: #235530;
+        --river: #1f6f99;
+        --card: #14263a;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 70px;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Poppins, system-ui, sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+      }
+      button,
+      input {
+        font-family: inherit;
+      }
+      svg text {
+        font-family: Poppins, sans-serif;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      .wrap {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 clamp(20px, 4vw, 48px);
+      }
+      .btn {
+        display: inline-block;
+        padding: 14px 28px;
+        border-radius: 10px;
+        font-weight: 600;
+        background: var(--blue);
+        color: #fff;
+        box-shadow: 0 6px 16px rgba(14, 165, 233, 0.35);
+        transition: 0.15s;
+        border: 0;
+        font-size: 16px;
+        cursor: pointer;
+      }
+      .btn:hover {
+        background: var(--blue-d);
+        transform: translateY(-1px);
+      }
+      .btn.o {
+        background: transparent;
+        color: #fff;
+        border: 2px solid rgba(255, 255, 255, 0.85);
+        box-shadow: none;
+        padding: 8px 20px;
+        font-size: 14px;
+      }
+      .btn.o:hover {
+        background: rgba(255, 255, 255, 0.18);
+      }
+      /* HERO */
+      .hero {
+        position: relative;
+        min-height: clamp(660px, 94vh, 920px);
+        overflow: hidden;
+        background: linear-gradient(180deg, var(--sky2), var(--sky1) 75%);
+        display: flex;
+        flex-direction: column;
+      }
+      .layer {
+        position: absolute;
+        overflow: visible;
+      }
+      .scene {
+        right: 0;
+        bottom: 0;
+        width: 60%;
+        height: 100%;
+      }
+      .cloudL {
+        left: 0;
+        bottom: 0;
+        width: 66%;
+        height: 84%;
+      }
+      .ground {
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 9%;
+        background: var(--bg);
+      }
+      .cl {
+        fill: var(--bg);
+      }
+      nav {
+        position: relative;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 84px;
+        width: 100%;
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 clamp(20px, 4vw, 48px);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+      }
+      .logo svg {
+        height: 46px;
+        width: auto;
+        display: block;
+        filter: drop-shadow(0 1px 3px rgba(0, 30, 60, 0.45));
+      }
+      nav ul {
+        display: flex;
+        gap: clamp(18px, 2.4vw, 34px);
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        align-items: center;
+      }
+      nav a:hover {
+        opacity: 0.8;
+      }
+      .copy {
+        position: relative;
+        z-index: 4;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        width: 100%;
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 clamp(20px, 4vw, 48px) 6vh;
+      }
+      .copy > div {
+        max-width: min(520px, 100%);
+      }
+      .tag {
+        display: inline-block;
+        background: #ff5a5f;
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 2px 12px;
+        border-radius: 6px;
+        margin-bottom: 16px;
+      }
+      h1 {
+        font-size: clamp(36px, 4.6vw, 68px);
+        line-height: 1.1;
+        margin: 0 0 18px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+      .lead {
+        color: var(--muted);
+        margin: 0 0 28px;
+        max-width: 430px;
+        font-size: clamp(15px, 1.2vw, 18px);
+      }
+      .cta {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .btn.g {
+        background: transparent;
+        color: var(--blue);
+        border: 2px solid var(--blue);
+        box-shadow: none;
+      }
+      .btn.g:hover {
+        background: var(--surface);
+      }
+      .notif {
+        position: absolute;
+        z-index: 6;
+        top: 104px;
+        right: max(24px, calc((100vw - 1280px) / 2 + 48px));
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--card);
+        border-radius: 12px;
+        padding: 10px 16px;
+        box-shadow: var(--shadow);
+        font-size: 13px;
+        max-width: 350px;
+      }
+      .notif .ico {
+        font-size: 26px;
+        background: #fff3c4;
+        border-radius: 10px;
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        flex: none;
+      }
+      .notif b {
+        display: block;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+      .notif span {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .notif a {
+        color: var(--blue);
+        font-weight: 600;
+        margin-left: auto;
+      }
+      .fl {
+        animation: fl 5s ease-in-out infinite;
+      }
+      .fl2 {
+        animation: fl 6.5s ease-in-out -2s infinite;
+      }
+      @keyframes fl {
+        50% {
+          transform: translateY(-12px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .fl,
+        .fl2 {
+          animation: none;
+        }
+      }
+      /* SECTIONS */
+      section {
+        padding: clamp(48px, 7vw, 96px) 0;
+      }
+      h2 {
+        font-size: clamp(28px, 3.4vw, 46px);
+        line-height: 1.18;
+        margin: 0 0 10px;
+        font-weight: 800;
+        letter-spacing: -0.025em;
+      }
+      .sub {
+        color: var(--muted);
+        margin: 0 0 40px;
+        max-width: 560px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+        gap: 20px;
+      }
+      .card {
+        background: var(--surface);
+        border-radius: 20px;
+        padding: 28px;
+      }
+      .ic {
+        width: 54px;
+        height: 54px;
+        border-radius: 15px;
+        display: grid;
+        place-items: center;
+        font-size: 27px;
+        margin-bottom: 16px;
+      }
+      .card h3 {
+        margin: 0 0 6px;
+        font-size: 19px;
+      }
+      .card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .dl {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+        gap: clamp(28px, 5vw, 72px);
+        align-items: start;
+      }
+      .tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+      .tab {
+        cursor: pointer;
+        border: 2px solid var(--line);
+        background: transparent;
+        color: var(--text);
+        padding: 10px 22px;
+        border-radius: 99px;
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .tab[aria-selected="true"] {
+        background: var(--blue);
+        border-color: var(--blue);
+        color: #fff;
+      }
+      .panel {
+        display: none;
+        background: var(--surface);
+        border-radius: 20px;
+        padding: 30px;
+      }
+      .panel.on {
+        display: block;
+      }
+      .panel h3 {
+        margin: 0 0 4px;
+        font-size: 21px;
+      }
+      ol {
+        padding-left: 22px;
+        margin: 12px 0 0;
+      }
+      ol li {
+        margin: 10px 0;
+      }
+      code {
+        background: var(--card);
+        color: var(--blue-d);
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 0.88em;
+        word-break: break-all;
+      }
+      .note {
+        background: var(--card);
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 16px;
+      }
+      .panel .btn {
+        margin-top: 18px;
+      }
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+        gap: 24px;
+        counter-reset: s;
+      }
+      .step {
+        counter-increment: s;
+      }
+      .step::before {
+        content: counter(s);
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--blue);
+        color: #fff;
+        font-weight: 800;
+        margin-bottom: 14px;
+      }
+      .step h3 {
+        margin: 0 0 4px;
+        font-size: 18px;
+      }
+      .step p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .faq {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+        gap: 14px;
+      }
+      details {
+        background: var(--surface);
+        border-radius: 14px;
+        padding: 16px 22px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      details p {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      .band {
+        background: linear-gradient(135deg, var(--sky2), var(--sky1));
+        border-radius: 28px;
+        padding: clamp(40px, 6vw, 72px) 28px;
+        color: #fff;
+        text-align: center;
+      }
+      .band h2 {
+        color: #fff;
+      }
+      .band p {
+        margin: 0 auto 26px;
+        max-width: 460px;
+      }
+      .band .btn {
+        background: #fff;
+        color: #0284c7;
+        box-shadow: none;
+      }
+      footer {
+        padding: 28px 0 44px;
+        color: var(--muted);
+        font-size: 14px;
+        text-align: center;
+      }
+      footer a {
+        color: var(--blue);
+        font-weight: 600;
+      }
+      @media (max-width: 900px) {
+        .dl {
+          grid-template-columns: 1fr;
+        }
+        nav ul li:not(:last-child) {
+          display: none;
+        }
+        .logo svg {
+          height: 38px;
+        }
+        .hero {
+          min-height: 800px;
+        }
+        .scene {
+          width: 100%;
+          height: 340px;
+          top: 70px;
+          bottom: auto;
+        }
+        .cloudL {
+          width: 100%;
+          height: calc(100% - 290px);
+        }
+        .copy {
+          align-items: flex-start;
+          padding-top: 300px;
+          padding-bottom: 40px;
+        }
+        .notif {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <svg
+        class="layer scene"
+        viewBox="0 0 700 680"
+        preserveAspectRatio="xMaxYMax meet"
+        aria-hidden="true"
+      >
+        <ellipse cx="480" cy="700" rx="420" ry="150" fill="var(--hill1)" />
+        <ellipse cx="690" cy="690" rx="320" ry="125" fill="var(--hill2)" />
+        <path
+          d="M60 610 Q250 565 380 615 T660 600"
+          stroke="var(--river)"
+          stroke-width="22"
+          fill="none"
+          stroke-linecap="round"
+          opacity=".9"
+        />
+        <rect
+          x="540"
+          y="548"
+          width="26"
+          height="62"
+          rx="3"
+          fill="#fff"
+          opacity=".85"
+        />
+        <rect
+          x="572"
+          y="528"
+          width="22"
+          height="82"
+          rx="3"
+          fill="#fff"
+          opacity=".7"
+        />
+        <rect
+          x="600"
+          y="560"
+          width="30"
+          height="50"
+          rx="3"
+          fill="#fff"
+          opacity=".85"
+        />
+        <g class="fl">
+          <g transform="rotate(-8 360 300)">
+            <rect
+              x="285"
+              y="170"
+              width="150"
+              height="260"
+              rx="24"
+              fill="#fff"
+            />
+            <rect
+              x="297"
+              y="186"
+              width="126"
+              height="228"
+              rx="14"
+              fill="#e8f6fd"
+            />
+            <rect x="313" y="204" width="60" height="9" rx="4" fill="#0ea5e9" />
+            <text
+              x="313"
+              y="248"
+              font-size="19"
+              font-weight="800"
+              fill="#0d1b26"
+            >
+              Rp 4,2jt
+            </text>
+            <text
+              x="313"
+              y="270"
+              font-size="10"
+              font-weight="600"
+              fill="#2fa36b"
+            >
+              ▲ Surplus
+            </text>
+            <rect
+              x="315"
+              y="350"
+              width="16"
+              height="42"
+              rx="4"
+              fill="#79c35b"
+            />
+            <rect
+              x="339"
+              y="324"
+              width="16"
+              height="68"
+              rx="4"
+              fill="#79c35b"
+            />
+            <rect
+              x="363"
+              y="338"
+              width="16"
+              height="54"
+              rx="4"
+              fill="#ff5a5f"
+            />
+            <rect
+              x="387"
+              y="298"
+              width="16"
+              height="94"
+              rx="4"
+              fill="#0ea5e9"
+            />
+          </g>
+        </g>
+        <g class="fl2">
+          <circle cx="540" cy="230" r="32" fill="#ffc83d" />
+          <circle
+            cx="540"
+            cy="230"
+            r="23"
+            fill="none"
+            stroke="#e0a000"
+            stroke-width="3"
+          />
+          <text
+            x="540"
+            y="238"
+            text-anchor="middle"
+            font-size="19"
+            font-weight="800"
+            fill="#b57b00"
+          >
+            Rp
+          </text>
+        </g>
+        <g class="fl" style="animation-delay: -3s">
+          <circle cx="215" cy="320" r="23" fill="#ffc83d" />
+          <circle
+            cx="215"
+            cy="320"
+            r="15"
+            fill="none"
+            stroke="#e0a000"
+            stroke-width="3"
+          />
+        </g>
+        <g class="fl2" style="animation-delay: -1s">
+          <circle cx="620" cy="390" r="18" fill="#ffc83d" />
+        </g>
+      </svg>
+      <svg
+        class="layer cloudL"
+        viewBox="0 0 800 680"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <g class="cl">
+          <ellipse cx="60" cy="330" rx="260" ry="250" />
+          <ellipse cx="330" cy="290" rx="230" ry="200" />
+          <ellipse cx="560" cy="430" rx="250" ry="210" />
+          <ellipse cx="200" cy="540" rx="320" ry="240" />
+          <ellipse cx="520" cy="610" rx="300" ry="180" />
+          <rect x="-50" y="520" width="900" height="200" />
+        </g>
+      </svg>
+      <div class="layer ground"></div>
+
+      <nav>
+        <a class="logo" href="#top" aria-label="MONTRA – Money Tracker">
+          <svg
+            viewBox="50 40 840 210"
+            role="img"
+            aria-label="MONTRA – Money Tracker"
+          >
+            <g transform="translate(20 20) scale(.50)">
+              <path
+                d="M104 350V174c0-18 21-27 34-15l118 108 118-108c13-12 34-3 34 15v176h-65V249l-87 79-87-79v101z"
+                fill="#EEF3F8"
+              />
+              <path
+                d="M104 350c82 7 167-2 250-38 24-10 43-23 58-40-10 40-38 69-83 87-69 28-151 34-225 22z"
+                fill="#27A6B8"
+              />
+              <rect
+                x="174"
+                y="292"
+                width="34"
+                height="44"
+                rx="8"
+                fill="#7BC8D1"
+              />
+              <rect
+                x="239"
+                y="268"
+                width="34"
+                height="68"
+                rx="8"
+                fill="#27A6B8"
+              />
+              <rect
+                x="304"
+                y="239"
+                width="34"
+                height="97"
+                rx="8"
+                fill="#EEF3F8"
+              />
+            </g>
+            <text
+              x="300"
+              y="160"
+              font-size="112"
+              font-weight="700"
+              letter-spacing="5"
+              fill="#EEF3F8"
+            >
+              MONTRA
+            </text>
+            <text
+              x="307"
+              y="218"
+              font-size="34"
+              font-weight="500"
+              letter-spacing="4"
+              fill="#C3D0DF"
+            >
+              MONEY TRACKER
+            </text>
+          </svg>
+        </a>
+        <ul>
+          <li><a href="#fitur">FITUR</a></li>
+          <li><a href="#unduh">UNDUH</a></li>
+          <li><a href="#pakai">CARA PAKAI</a></li>
+          <li><a href="#faq">FAQ</a></li>
+          <li>
+            <a
+              class="btn o"
+              href="https://github.com/RDeveLabs/Sistem-Pengelola-Keuangan"
+              >GitHub</a
+            >
+          </li>
+        </ul>
+      </nav>
+
+      <div class="notif">
+        <div class="ico">🎉</div>
+        <div>
+          <b>MONTRA v0.1.0 sudah rilis</b
+          ><span>Windows &amp; Android, gratis.</span>
+        </div>
+        <a
+          href="https://github.com/RDeveLabs/Sistem-Pengelola-Keuangan/releases/tag/money_tracker"
+          >Unduh</a
+        >
+      </div>
+
+      <div class="copy" id="top">
+        <div>
+          <span class="tag">Gratis · Offline · v0.1.0</span>
+          <h1>Jangan biarkan uangmu menguap lagi</h1>
+          <p class="lead">
+            Catat uang masuk dan keluar, pantau saldo, dan jaga anggaran
+            bulanan. Semua tersimpan di perangkatmu sendiri.
+          </p>
+          <div class="cta">
+            <a class="btn" href="#unduh">Unduh Aplikasi</a
+            ><a class="btn g" href="#fitur">Lihat Fitur</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="fitur">
+        <div class="wrap">
+          <h2>Semua untuk uangmu,<br />dalam satu aplikasi</h2>
+          <p class="sub">Tanpa akun, tanpa internet. Buka, catat, selesai.</p>
+          <div class="grid">
+            <div class="card">
+              <div class="ic" style="background: #dff1fd">💵</div>
+              <h3>Ringkasan Real-Time</h3>
+              <p>
+                Saldo, pemasukan, pengeluaran, dan status Surplus atau Defisit
+                langsung terlihat di bagian atas.
+              </p>
+            </div>
+            <div class="card">
+              <div class="ic" style="background: #dff5e6">📝</div>
+              <h3>Catat Transaksi Cepat</h3>
+              <p>
+                Pilih tanggal dari kalender, kategori bawaan atau buat sendiri,
+                plus catatan opsional.
+              </p>
+            </div>
+            <div class="card">
+              <div class="ic" style="background: #ffe9d6">🔎</div>
+              <h3>Cari, Edit &amp; Hapus</h3>
+              <p>
+                Temukan transaksi lewat kategori atau catatan, lalu ubah atau
+                hapus sekaligus banyak.
+              </p>
+            </div>
+            <div class="card">
+              <div class="ic" style="background: #f0e4ff">📊</div>
+              <h3>Grafik Interaktif</h3>
+              <p>
+                Grafik batang dan garis dengan periode harian, bulanan, 6
+                bulanan, atau tahunan.
+              </p>
+            </div>
+            <div class="card">
+              <div class="ic" style="background: #ffe0e2">🎯</div>
+              <h3>Anggaran Bulanan</h3>
+              <p>
+                Atur batas per kategori. Indikator berubah merah saat pemakaian
+                mencapai 80%.
+              </p>
+            </div>
+            <div class="card">
+              <div class="ic" style="background: #fff3c4">📤</div>
+              <h3>Ekspor ke Excel</h3>
+              <p>
+                Simpan seluruh riwayat transaksi ke file .xlsx yang sudah
+                tertata rapi.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="unduh" style="background: var(--surface)">
+        <div class="wrap">
+          <div class="dl">
+            <div>
+              <h2>Cara mengunduh</h2>
+              <p class="sub" style="margin-bottom: 24px">
+                Pilih perangkatmu, lalu ikuti langkahnya. Versi terbaru ada di
+                halaman rilis GitHub.
+              </p>
+              <a
+                class="btn"
+                href="https://github.com/RDeveLabs/Sistem-Pengelola-Keuangan/releases/tag/money_tracker"
+                >Buka Halaman Rilis</a
+              >
+            </div>
+            <div>
+              <div class="tabs" role="tablist">
+                <button class="tab" role="tab" aria-selected="true" data-t="pc">
+                  💻 Desktop (Windows)
+                </button>
+                <button
+                  class="tab"
+                  role="tab"
+                  aria-selected="false"
+                  data-t="hp"
+                >
+                  📱 Mobile (Android)
+                </button>
+              </div>
+              <div class="panel on" id="pc" style="background: var(--card)">
+                <h3>Windows</h3>
+                <ol>
+                  <li>
+                    Buka halaman rilis, lalu pada bagian <b>Unduhan</b> klik
+                    <code>MONTRA-v0.1.0-windows.exe</code>.
+                  </li>
+                  <li>Simpan file di folder yang tidak akan dihapus.</li>
+                  <li>Klik dua kali untuk membuka. Tidak perlu instalasi.</li>
+                </ol>
+                <div class="note">
+                  Database tersimpan di folder yang sama dengan file .exe, jadi
+                  jangan dipindah atau dihapus. Jika muncul peringatan
+                  SmartScreen, pilih <b>More info → Run anyway</b>.
+                </div>
+              </div>
+              <div class="panel" id="hp" style="background: var(--card)">
+                <h3>Android</h3>
+                <ol>
+                  <li>
+                    Buka halaman rilis lewat browser HP, lalu unduh
+                    <code>MONTRA-v0.1.0.apk</code>.
+                  </li>
+                  <li>Buka file APK yang terunduh.</li>
+                  <li>
+                    Izinkan <b>Instal dari sumber tidak dikenal</b> jika
+                    diminta, lalu tekan Install.
+                  </li>
+                </ol>
+                <div class="note">
+                  Khusus Android 64-bit. HP Android 32-bit lama belum didukung.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="pakai">
+        <div class="wrap">
+          <h2>Mulai dalam 4 langkah</h2>
+          <p class="sub">Tidak perlu paham akuntansi.</p>
+          <div class="steps">
+            <div class="step">
+              <h3>Catat transaksi</h3>
+              <p>
+                Pilih Pemasukan atau Pengeluaran, isi jumlah, kategori, tanggal,
+                lalu Simpan.
+              </p>
+            </div>
+            <div class="step">
+              <h3>Kelola riwayat</h3>
+              <p>
+                Di tab Transaksi, cari, edit, hapus, atau Ekspor Excel kapan
+                saja.
+              </p>
+            </div>
+            <div class="step">
+              <h3>Lihat analisis</h3>
+              <p>
+                Di tab Analisis, pilih periode dan grafik, lalu cek 4
+                pengeluaran terbesar.
+              </p>
+            </div>
+            <div class="step">
+              <h3>Atur anggaran</h3>
+              <p>
+                Di tab Anggaran, tentukan batas per kategori dan pantau
+                progress-nya.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" style="padding-top: 0">
+        <div class="wrap">
+          <h2>Pertanyaan umum</h2>
+          <p class="sub">&nbsp;</p>
+          <div class="faq">
+            <details>
+              <summary>Apakah MONTRA gratis?</summary>
+              <p>Ya, gratis dan kodenya terbuka di GitHub.</p>
+            </details>
+            <details>
+              <summary>Perlu internet?</summary>
+              <p>
+                Tidak. MONTRA berjalan sepenuhnya offline. Internet hanya untuk
+                mengunduh.
+              </p>
+            </details>
+            <details>
+              <summary>Apakah data saya aman?</summary>
+              <p>
+                Data tersimpan lokal di perangkatmu lewat SQLite dan tidak
+                dikirim ke server. Ekspor ke Excel secara berkala sebagai
+                cadangan.
+              </p>
+            </details>
+            <details>
+              <summary>Ada bug atau usul fitur?</summary>
+              <p>Buat Issue di halaman GitHub proyek ini.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section style="padding-top: 0">
+        <div class="wrap">
+          <div class="band">
+            <h2>Siap atur uangmu?</h2>
+            <p>Unduh MONTRA dan catat transaksi pertamamu hari ini.</p>
+            <a
+              class="btn"
+              href="https://github.com/RDeveLabs/Sistem-Pengelola-Keuangan/releases/tag/money_tracker"
+              >Unduh Versi Terbaru</a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      MONTRA – Money Tracker · Dibuat dengan Python &amp; Flet oleh
+      <b>RDeveLabs</b> ·
+      <a href="https://github.com/RDeveLabs/Sistem-Pengelola-Keuangan"
+        >GitHub</a
+      >
+    </footer>
+    <script>
+      document.querySelectorAll(".tab").forEach(function (b) {
+        b.addEventListener("click", function () {
+          document.querySelectorAll(".tab").forEach(function (x) {
+            x.setAttribute("aria-selected", "false");
+          });
+          document.querySelectorAll(".panel").forEach(function (p) {
+            p.classList.remove("on");
+          });
+          b.setAttribute("aria-selected", "true");
+          document.getElementById(b.dataset.t).classList.add("on");
+        });
+      });
+    </script>
+  </body>
+</html>
