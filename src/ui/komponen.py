@@ -1,4 +1,4 @@
-"""Widget kecil yang dipakai berulang."""
+#Widget kecil yang dipakai berulang
 import flet as ft
 
 from config import BLUE, INK, KATEGORI, SOFT

@@ -1,4 +1,4 @@
-"""Halaman analisis: grafik batang, garis, dan kategori terbesar."""
+#Halaman analisis: grafik batang, garis, dan kategori terbesar
 import flet as ft
 import flet.canvas as cv
 

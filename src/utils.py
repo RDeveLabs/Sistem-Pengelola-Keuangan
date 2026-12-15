@@ -1,4 +1,4 @@
-"""Format dan validasi angka."""
+#Format dan validasi angka
 
 def angka(teks):
     n = int((teks or "").replace("Rp", "").replace(".", "").replace(",", "").strip())

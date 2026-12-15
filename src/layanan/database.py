@@ -1,4 +1,4 @@
-"""Semua perintah SQL ada di sini."""
+#Semua perintah SQL ada di sini
 import os
 import shutil
 import sqlite3

@@ -1,4 +1,4 @@
-"""Halaman anggaran per kategori."""
+#Halaman anggaran per kategori
 from datetime import date, datetime
 from functools import partial
 

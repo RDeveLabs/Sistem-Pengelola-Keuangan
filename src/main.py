@@ -1,4 +1,4 @@
-"""Titik masuk: menyusun halaman. Jalankan dengan `flet run`."""
+#Titik masuk: menyusun halaman. Jalankan dengan `flet run`
 import flet as ft
 
 from config import BLUE, GARIS, GREEN, INK, MUTED, RED

@@ -1,4 +1,4 @@
-"""Form transaksi: panel tambah dan isian untuk edit."""
+#Form transaksi: panel tambah dan isian untuk edit
 from datetime import date, datetime
 from functools import partial
 

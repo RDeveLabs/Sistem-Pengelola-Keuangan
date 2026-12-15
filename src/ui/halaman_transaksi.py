@@ -1,4 +1,4 @@
-"""Halaman daftar transaksi: cari, edit, hapus, ekspor."""
+#Halaman daftar transaksi: cari, edit, hapus, ekspor
 from functools import partial
 
 import flet as ft

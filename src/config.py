@@ -1,4 +1,4 @@
-"""Warna, daftar kategori, dan pengaturan periode."""
+#Warna, daftar kategori, dan pengaturan periode
 
 INK, MUTED, BLUE, SOFT, GARIS = "#21295C", "#6B7C93", "#1B3B6F", "#EEF3F8", "#D5DEE8"
 RED, GREEN = "#C85A48", "#1C7293"

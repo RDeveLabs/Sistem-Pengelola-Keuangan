@@ -1,4 +1,4 @@
-"""Ekspor Excel."""
+#Ekspor Excel
 import io
 
 from openpyxl import Workbook

@@ -1,7 +1,3 @@
-"""
-Modul Database - Dikerjakan oleh Anggota 1
-Tugas: koneksi SQLite dan pembuatan tabel transaksi.
-"""
 from pathlib import Path
 import sqlite3
 import sys
